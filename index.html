@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hiring Tracker (Demo)</title>
+<style>
+html[data-theme=dark]{--bg:#0a0e16;--panel:#111826;--panel2:#18223a;--line:#243049;--text:#e8edf7;--mute:#8d9ab3;--acc:#38bdf8;--accT:#04202e}
+html[data-theme=light]{--bg:#f2f5fa;--panel:#fff;--panel2:#eef2f8;--line:#d8e0ec;--text:#14213a;--mute:#5d6b84;--acc:#0369a1;--accT:#fff}
+html[data-theme=brand]{--bg:#0e1b1e;--panel:#14272b;--panel2:#1b3439;--line:#2b4a50;--text:#eaf6f4;--mute:#92b8b4;--acc:#f5b83d;--accT:#2a1d00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,select,input,textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}
+header{display:flex;align-items:center;gap:10px;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;margin-right:auto}
+.brand i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--acc),#a78bfa);display:grid;place-items:center;font-style:normal;color:#fff}
+.demo{font-size:11px;border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:1px 8px;font-weight:500}
+.primary{background:var(--acc);color:var(--accT);border-color:var(--acc);font-weight:600}
+.iconbtn{position:relative;width:38px;height:38px;display:grid;place-items:center;padding:0;border-radius:10px}
+.iconbtn .dot{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:#ef4444;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.wrap{position:relative}
+.pop{position:absolute;right:0;top:46px;width:340px;max-width:92vw;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45);z-index:20;overflow:hidden}
+.pop .hd{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.pop h3{margin:0;font-size:14px}.pop .hd button{border:0;background:none;color:var(--acc);padding:0;font-size:12px}
+.nrow{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}.nrow:hover{background:var(--panel2)}
+.nrow.un{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.nrow .p{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none}.nrow.un .p{background:var(--acc)}.nrow small{color:var(--mute);display:block}
+.sw{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid var(--line);margin-right:8px;vertical-align:-2px}
+.trow{display:flex;align-items:center;padding:9px 14px;width:100%;border:0;background:none;border-radius:0;text-align:left}.trow:hover{background:var(--panel2)}
+main{max-width:1180px;margin:auto;padding:18px 20px 50px}
+.sec{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:18px 0 8px}
+.stats{display:grid;gap:10px}.g3{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.g6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--acc))}
+.stat b{display:block;font-size:28px;line-height:1.1;color:var(--c,var(--text))}.stat span{color:var(--mute);font-size:12.5px}
+.stat[aria-pressed=true]{border-color:var(--c,var(--acc));box-shadow:0 0 0 1px var(--c,var(--acc))}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.panel h3{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.person{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line);cursor:pointer}.person:last-child{border:0}.person:hover{background:var(--panel2)}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex:none}
+.tabs{display:flex;gap:6px;margin:18px 0 10px;flex-wrap:wrap;align-items:center}
+.tabs button[aria-pressed=true]{background:var(--acc);color:var(--accT);border-color:var(--acc);font-weight:600}
+.tabs input{flex:1;min-width:180px}
+.dept{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.dept>button{display:flex;width:100%;align-items:center;gap:10px;border:0;border-radius:0;background:none;padding:12px 14px;font-weight:600;text-align:left}
+.dept>button .ct{margin-left:auto;font-weight:400;color:var(--mute);font-size:13px}
+.role{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer;flex-wrap:wrap}.role:hover{background:var(--panel2)}
+.role .t{flex:1;min-width:180px}.role .t b{display:block}
+.meta{color:var(--mute);font-size:12.5px}
+.badge{font-size:11.5px;border-radius:99px;padding:2px 10px;border:1px solid currentColor;white-space:nowrap}
+.prog{width:110px;height:6px;border-radius:4px;background:var(--panel2);overflow:hidden}.prog i{display:block;height:100%;background:var(--acc)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);width:min(820px,calc(100% - 20px));padding:0;max-height:92vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.mh{padding:16px 18px;background:color-mix(in srgb,var(--acc) 9%,var(--panel));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.mh h2{margin:0 0 4px;font-size:19px}.mh>button{align-self:flex-start}
+.mb{padding:16px 18px}
+.lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:14px 0 8px}
+.cand{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.cand .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cand .top b{flex:1;min-width:140px}
+.cand .row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.fb{width:100%;margin-top:8px;font-size:13px}
+.field{width:100%;margin-bottom:8px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--acc);border-radius:10px;padding:9px 16px;z-index:60;display:none;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chipset{display:flex;gap:4px;flex-wrap:wrap}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.pc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer}.pc:hover{border-color:var(--acc)}
+@media(max-width:640px){header{padding:10px 12px}main{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><i>H</i><span>Hiring Tracker</span><span class="demo">Demo</span></div>
+ <button class="primary" id="addRole">+ Add role</button>
+ <button class="primary" id="addCand">+ Add candidate</button>
+ <button id="exp">Export Excel</button>
+ <div class="wrap"><button class="iconbtn" id="themeBtn" aria-label="Choose theme" title="Theme">&#127912;</button><div class="pop" id="themePop" style="display:none"></div></div>
+ <div class="wrap"><button class="iconbtn" id="bell" aria-label="Notifications" title="Notifications">&#128276;<span class="dot" id="dot"></span></button><div class="pop" id="bellPop" style="display:none"></div></div>
+ <div class="iconbtn" style="background:var(--acc);color:var(--accT);font-weight:700;border-radius:50%" title="Signed in as Admin">AD</div>
+</header>
+<main>
+ <p class="meta" style="margin:0 0 6px">Portfolio demo with made-up roles and candidates. Not connected to any live system. Changes reset on refresh.</p>
+ <div class="sec">Overview</div><div class="stats g3" id="ov"></div>
+ <div class="sec">Candidate pipeline</div><div class="stats g6" id="pipe"></div>
+ <div id="filtered"></div>
+ <div class="tabs" id="tabs"></div>
+ <div id="body"></div>
+</main>
+<div id="toast"></div><dialog id="dlg"></dialog>
+<script>
+const DEPTS=["Engineering","Operations","Quality","HSE","Contracts","HR"];
+const STAGES=["Applied","Prospective","Offer","Rejected"];
+const INT=["Not Scheduled","Initial Screening","2nd Round Interview","Final Interview (CEO)","Completed"];
+const SCOL={"Applied":"#94a3b8","Prospective":"#eab308","Offer":"#22c55e","Rejected":"#ef4444"};
+const RSTAT=["Draft","Posted","Filled"];const RCOL={"Draft":"#94a3b8","Posted":"#38bdf8","Filled":"#22c55e"};
+const THEMES={dark:["Dark","#38bdf8"],light:["Light","#0369a1"],brand:["Brand","#f5b83d"]};
+const roles=[
+["Project Engineer","Engineering","Posted",2],["Electrical Engineer","Engineering","Posted",1],["Civil Site Engineer","Engineering","Filled",1],
+["Operations Manager","Operations","Posted",1],["Logistics Coordinator","Operations","Posted",2],["Warehouse Supervisor","Operations","Draft",1],
+["Quality Inspector","Quality","Posted",2],["QA Documentation Specialist","Quality","Posted",1],
+["Safety Officer","HSE","Posted",1],["Environmental Specialist","HSE","Posted",1],
+["Contracts Administrator","Contracts","Posted",1],["Procurement Specialist","Contracts","Draft",1],
+["HR Generalist","HR","Posted",1],["Recruiting Coordinator","HR","Posted",1]
+].map(([title,dept,status,open],i)=>({id:i+1,title,dept,status,open,desc:"Sample description for the "+title+" position. Responsibilities, requirements and schedule would go here."}));
+const rid=t=>roles.find(r=>r.title===t).id;
+let cid=1;
+const C=(name,role,stage,int,date,fb,days)=>({id:cid++,name,email:name.toLowerCase().replace(/[^a-z]+/g,".")+"@example.com",role:rid(role),stage,int,date,fb,days});
+const cands=[
+C("Maya Thompson","Project Engineer","Prospective","2nd Round Interview","2026-12-08","Strong site experience.",3),
+C("Daniel Okafor","Project Engineer","Applied","Not Scheduled","","",1),
+C("Priya Raman","Project Engineer","Offer","Completed","2026-12-02","Great final interview. Offer sent.",14),
+C("Lucas Meyer","Electrical Engineer","Prospective","Initial Screening","2026-12-07","",5),
+C("Sofia Alvarez","Electrical Engineer","Rejected","Completed","2026-11-28","Not enough high voltage experience.",18),
+C("Ethan Brooks","Civil Site Engineer","Offer","Completed","2026-11-20","Accepted.",30),
+C("Hannah Lee","Operations Manager","Prospective","Final Interview (CEO)","2026-12-10","Shortlisted for final round.",12),
+C("Omar Haddad","Operations Manager","Prospective","2nd Round Interview","2026-12-09","",9),
+C("Grace Nguyen","Logistics Coordinator","Applied","Not Scheduled","","",2),
+C("Tyrone Wallace","Logistics Coordinator","Prospective","Initial Screening","2026-12-06","Good fleet scheduling background.",6),
+C("Isabel Rossi","Quality Inspector","Prospective","Completed","2026-12-01","Passed technical test.",11),
+C("Noah Kim","Quality Inspector","Rejected","Initial Screening","2026-11-30","Salary expectations too high.",16),
+C("Aisha Patel","QA Documentation Specialist","Applied","Not Scheduled","","",1),
+C("Marcus Johnson","Safety Officer","Offer","Completed","2026-12-03","Certified, references checked.",20),
+C("Chloe Martin","Safety Officer","Prospective","Final Interview (CEO)","2026-12-11","",13),
+C("Victor Santos","Environmental Specialist","Applied","Not Scheduled","","",4),
+C("Emma Wilson","Contracts Administrator","Prospective","2nd Round Interview","2026-12-08","Experienced with federal contracts.",8),
+C("Jamal Carter","Contracts Administrator","Rejected","Completed","2026-11-27","Position needs more contract law.",19),
+C("Lena Fischer","HR Generalist","Prospective","Initial Screening","2026-12-07","",7),
+C("Kevin Zhang","HR Generalist","Applied","Not Scheduled","","",2),
+C("Olivia Grant","Recruiting Coordinator","Applied","Not Scheduled","","",1),
+C("Maya Thompson","Electrical Engineer","Applied","Not Scheduled","","Also applied to this role.",3)
+];
+const notifs=[
+{who:"Hiring Tracker Bot",txt:"added candidate Olivia Grant for Recruiting Coordinator",ago:"8 min ago",un:true,c:21},
+{who:"Hiring Tracker Bot",txt:"Hannah Lee moved to Final Interview (CEO)",ago:"2 hours ago",un:true,c:7},
+{who:"Hiring Tracker Bot",txt:"Marcus Johnson moved to Offer",ago:"Yesterday",un:false,c:14}];
+const st={tab:"roles",q:"",rs:"All",open:new Set(["Engineering","Operations"]),stat:null};
+const $=id=>document.getElementById(id);
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
+const opt=(s,l)=>l.forEach(v=>s.add(new Option(v,v)));
+const role=id=>roles.find(r=>r.id===id);
+const AVC=["#0ea5e9","#8b5cf6","#ec4899","#f97316","#22c55e","#14b8a6","#e11d48"];
+const av=n=>{const a=el("span",n.split(" ").map(x=>x[0]).join("").slice(0,2),"av");a.style.background=AVC[n.length%AVC.length];return a};
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2400)}
+function note(txt,cand){notifs.unshift({who:"Hiring Tracker Bot",txt,ago:"just now",un:true,c:cand?cand.id:null});renderBell();toast("Notification sent to #hiring (demo)")}
+const STATS=[
+["posted","Roles posted",()=>roles.filter(r=>r.status!=="Draft").length+" / "+roles.length,"#38bdf8",null],
+["applicants","Total applicants",()=>new Set(cands.map(c=>c.name)).size,"#e8edf7",()=>cands],
+["done","Interviews done",()=>cands.filter(c=>c.int==="Completed").length,"#a78bfa",()=>cands.filter(c=>c.int==="Completed")]];
+const PIPE=[
+["init","Initial screening",c=>c.int==="Initial Screening","#38bdf8"],["second","2nd round interview",c=>c.int==="2nd Round Interview","#818cf8"],["final","Final interview (CEO)",c=>c.int==="Final Interview (CEO)","#c084fc"],
+["prosp","Prospective",c=>c.stage==="Prospective","#eab308"],["rej","Rejected",c=>c.stage==="Rejected","#ef4444"],["offer","Offers",c=>c.stage==="Offer","#22c55e"]];
+function statBtn(key,label,val,color,onclick){const b=el("button",undefined,"stat");b.style.setProperty("--c",color);b.append(el("b",val),el("span",label));b.setAttribute("aria-pressed",st.stat===key);b.onclick=onclick;return b}
+function drawStats(){
+  $("ov").replaceChildren(...STATS.map(([k,l,v,c,f])=>statBtn(k,l,v(),c,()=>{if(!f)return;st.stat=st.stat===k?null:k;render()})));
+  $("pipe").replaceChildren(...PIPE.map(([k,l,f,c])=>statBtn(k,l,cands.filter(f).length,c,()=>{st.stat=st.stat===k?null:k;render()})));
+  const f=$("filtered");f.replaceChildren();if(!st.stat)return;
+  let list,title;const s1=STATS.find(x=>x[0]===st.stat),s2=PIPE.find(x=>x[0]===st.stat);
+  if(s1){list=s1[4]();title=s1[1]}else{list=cands.filter(s2[2]);title=s2[1]}
+  const p=el("div",undefined,"panel");const h=el("h3");h.append(el("span",title+" ("+list.length+")"));const x=el("button","Close");x.onclick=()=>{st.stat=null;render()};h.append(x);p.append(h);
+  list.forEach(c=>{const r=el("div",undefined,"person");const t=el("div");t.style.flex="1";t.append(el("b",c.name),el("div",role(c.role).title+" · "+c.int,"meta"));const b=el("span",c.stage,"badge");b.style.color=SCOL[c.stage];r.append(av(c.name),t,b);r.onclick=()=>roleModal(role(c.role));p.append(r)});
+  if(!list.length)p.append(el("div","Nobody here yet","meta"));f.append(p)}
+function drawTabs(){
+  const t=$("tabs");t.replaceChildren();
+  [["roles","Roles"],["cands","Candidates"]].forEach(([k,n])=>{const b=el("button",n);b.setAttribute("aria-pressed",st.tab===k);b.onclick=()=>{st.tab=k;render()};t.append(b)});
+  const q=el("input");q.type="search";q.placeholder=st.tab==="roles"?"Search roles":"Search candidates";q.value=st.q;q.setAttribute("aria-label","Search");q.oninput=()=>{st.q=q.value;drawBody()};t.append(q);
+  if(st.tab==="roles"){const s=el("select");opt(s,["All","Posted","Draft","Filled"]);s.value=st.rs;s.setAttribute("aria-label","Role status");s.onchange=()=>{st.rs=s.value;drawBody()};t.append(s)}}
+function drawBody(){
+  const b=$("body");b.replaceChildren();const q=st.q.toLowerCase();
+  if(st.tab==="roles"){
+    DEPTS.forEach(d=>{const rs=roles.filter(r=>r.dept===d&&(st.rs==="All"||r.status===st.rs)&&(r.title+" "+d).toLowerCase().includes(q));if(!rs.length)return;
+      const box=el("div",undefined,"dept");const hd=el("button");const open=st.open.has(d)||q;hd.append(el("span",open?"v":">"),el("span",d),el("span",rs.length+" roles · "+rs.reduce((a,r)=>a+cands.filter(c=>c.role===r.id).length,0)+" candidates","ct"));
+      hd.onclick=()=>{st.open.has(d)?st.open.delete(d):st.open.add(d);drawBody()};box.append(hd);
+      if(open)rs.forEach(r=>{const n=cands.filter(c=>c.role===r.id);const row=el("div",undefined,"role");const t=el("div",undefined,"t");t.append(el("b",r.title),el("div",r.open+" opening"+(r.open>1?"s":"")+" · "+n.length+" applicant"+(n.length===1?"":"s"),"meta"));
+        const hired=n.filter(c=>c.stage==="Offer").length;const pr=el("div",undefined,"prog");const i=el("i");i.style.width=Math.min(100,hired/r.open*100)+"%";pr.append(i);pr.title=hired+" of "+r.open+" offers";
+        const bd=el("span",r.status,"badge");bd.style.color=RCOL[r.status];row.append(t,pr,bd);row.onclick=()=>roleModal(r);box.append(row)});
+      b.append(box)});
+    if(!b.children.length)b.append(el("p","No roles match.","meta"));
+  }else{
+    const names=[...new Set(cands.map(c=>c.name))].filter(n=>n.toLowerCase().includes(q));
+    const g=el("div",undefined,"cgrid");
+    names.forEach(n=>{const cs=cands.filter(c=>c.name===n);const card=el("div",undefined,"pc");const top=el("div",undefined,"flex");top.append(av(n));const t=el("div");t.append(el("b",n),el("div",cs[0].email,"meta"));top.append(t);card.append(top);
+      const chips=el("div",undefined,"chipset");chips.style.marginTop="8px";cs.forEach(c=>{const x=el("span",role(c.role).title,"badge");x.style.color=SCOL[c.stage];chips.append(x)});card.append(chips);card.append(el("div",cs.length>1?"Applied to "+cs.length+" roles":cs[0].int,"meta"));card.lastChild.style.marginTop="8px";
+      card.onclick=()=>roleModal(role(cs[0].role));g.append(card)});
+    b.append(g);if(!names.length)b.append(el("p","No candidates match.","meta"))}}
+function dlg(build){const d=$("dlg");const draw=()=>d.replaceChildren(...build(draw,()=>d.close()));draw();if(!d.open)d.showModal()}
+$("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
+function roleModal(r){dlg((draw,close)=>{
+  const h=el("div",undefined,"mh");const l=el("div");l.append(el("h2",r.title),el("div",r.dept+" · "+r.open+" opening"+(r.open>1?"s":""),"meta"));const x=el("button","Close");x.onclick=close;h.append(l,x);
+  const b=el("div",undefined,"mb");
+  const rs=el("select");opt(rs,RSTAT);rs.value=r.status;rs.setAttribute("aria-label","Role status");rs.onchange=()=>{r.status=rs.value;render();note("Role "+r.title+" is now "+r.status)};
+  b.append(el("div","Status","lbl"),rs,el("div","Description","lbl"),el("p",r.desc));
+  const cs=cands.filter(c=>c.role===r.id);b.append(el("div","Candidates ("+cs.length+")","lbl"));
+  cs.forEach(c=>{const box=el("div",undefined,"cand");const top=el("div",undefined,"top");top.append(av(c.name),el("b",c.name),el("span","Applied "+c.days+" day"+(c.days===1?"":"s")+" ago","meta"));
+    const row=el("div",undefined,"row2");
+    const s1=el("select");opt(s1,STAGES);s1.value=c.stage;s1.setAttribute("aria-label","Stage for "+c.name);s1.onchange=()=>{c.stage=s1.value;note(c.name+" moved to "+c.stage+" for "+r.title,c);draw();render()};
+    const s2=el("select");opt(s2,INT);s2.value=c.int;s2.setAttribute("aria-label","Interview for "+c.name);s2.onchange=()=>{c.int=s2.value;note(c.name+" interview: "+c.int,c);draw();render()};
+    row.append(s1,s2);
+    if(c.int!=="Not Scheduled"){const d=el("input");d.type="date";d.value=c.date;d.setAttribute("aria-label","Interview date");d.onchange=()=>c.date=d.value;row.append(d)}
+    const fb=el("textarea");fb.className="fb";fb.rows=2;fb.placeholder="Feedback and notes";fb.value=c.fb;fb.oninput=()=>c.fb=fb.value;
+    box.append(top,row,fb);b.append(box)});
+  if(!cs.length)b.append(el("div","No candidates yet","meta"));
+  const add=el("button","+ Add candidate to this role");add.onclick=()=>candModal(r.id);b.append(add);
+  return[h,b]})}
+function candModal(rid0){const f={name:"",email:"",role:rid0||roles[0].id,stage:"Applied"};
+  dlg((draw,close)=>{const h=el("div",undefined,"mh");h.append(el("h2","Add candidate"));const x=el("button","Close");x.onclick=close;h.append(x);const b=el("div",undefined,"mb");
+    const n=el("input");n.placeholder="Full name";n.className="field";n.value=f.name;n.oninput=()=>f.name=n.value;
+    const e=el("input");e.placeholder="Email";e.className="field";e.value=f.email;e.oninput=()=>f.email=e.value;
+    const r=el("select");roles.forEach(x=>r.add(new Option(x.title,x.id)));r.value=f.role;r.className="field";r.onchange=()=>f.role=+r.value;
+    const s=el("select");opt(s,STAGES);s.className="field";s.onchange=()=>f.stage=s.value;
+    const go=el("button","Add candidate","primary");go.onclick=()=>{if(!f.name.trim()){n.focus();return}const c=C(f.name.trim(),role(f.role).title,f.stage,"Not Scheduled","","",0);if(f.email)c.email=f.email;cands.push(c);note("added candidate "+c.name+" for "+role(f.role).title,c);close();render()};
+    b.append(el("div","Name","lbl"),n,el("div","Email","lbl"),e,el("div","Role","lbl"),r,el("div","Stage","lbl"),s,go);return[h,b]})}
+function roleAdd(){const f={title:"",dept:DEPTS[0],open:1};
+  dlg((draw,close)=>{const h=el("div",undefined,"mh");h.append(el("h2","Add role"));const x=el("button","Close");x.onclick=close;h.append(x);const b=el("div",undefined,"mb");
+    const t=el("input");t.placeholder="Role title";t.className="field";t.oninput=()=>f.title=t.value;
+    const d=el("select");opt(d,DEPTS);d.className="field";d.onchange=()=>f.dept=d.value;
+    const o=el("input");o.type="number";o.min=1;o.value=1;o.className="field";o.oninput=()=>f.open=Math.max(1,+o.value||1);
+    const go=el("button","Add role","primary");go.onclick=()=>{if(!f.title.trim()){t.focus();return}const r={id:roles.length+1,title:f.title.trim(),dept:f.dept,status:"Draft",open:f.open,desc:"New role. Add a description."};roles.push(r);st.open.add(r.dept);note("Role "+r.title+" added to "+r.dept);close();render()};
+    b.append(el("div","Title","lbl"),t,el("div","Department","lbl"),d,el("div","Openings","lbl"),o,go);return[h,b]})}
+function renderBell(){
+  const n=notifs.filter(x=>x.un).length;$("dot").textContent=n;$("dot").style.display=n?"grid":"none";
+  const p=$("bellPop");p.replaceChildren();const hd=el("div",undefined,"hd");hd.append(el("h3","Notifications"));const ma=el("button","Mark all as read");ma.onclick=e=>{e.stopPropagation();notifs.forEach(x=>x.un=false);renderBell()};hd.append(ma);p.append(hd);
+  notifs.slice(0,8).forEach(x=>{const r=el("div",undefined,"nrow"+(x.un?" un":""));r.append(el("span",undefined,"p"));const t=el("div");const l=el("div");l.append(el("b",x.who),document.createTextNode(" "+x.txt));t.append(l,el("small",x.ago));r.append(t);
+    r.onclick=()=>{x.un=false;renderBell();const c=cands.find(q=>q.id===x.c);if(c){p.style.display="none";roleModal(role(c.role))}};p.append(r)});
+  const ft=el("div","Also posted to the #hiring channel","meta");ft.style.cssText="padding:10px;text-align:center";p.append(ft)}
+function renderTheme(){const p=$("themePop");p.replaceChildren();Object.entries(THEMES).forEach(([k,[n,c]])=>{const b=el("button",undefined,"trow");const s=el("span",undefined,"sw");s.style.background=c;b.append(s,document.createTextNode(n+(document.documentElement.dataset.theme===k?"  (current)":"")));b.onclick=()=>{document.documentElement.dataset.theme=k;p.style.display="none";renderTheme()};p.append(b)})}
+$("bell").onclick=e=>{e.stopPropagation();const p=$("bellPop");$("themePop").style.display="none";p.style.display=p.style.display==="none"?"block":"none"};
+$("themeBtn").onclick=e=>{e.stopPropagation();const p=$("themePop");$("bellPop").style.display="none";p.style.display=p.style.display==="none"?"block":"none"};
+document.addEventListener("click",e=>{if(!e.target.closest(".wrap")){$("bellPop").style.display="none";$("themePop").style.display="none"}});
+$("addRole").onclick=roleAdd;$("addCand").onclick=()=>candModal();
+$("exp").onclick=()=>{const esc=v=>'"'+String(v).replace(/"/g,'""')+'"';const rows=[["Name","Email","Role","Department","Stage","Interview","Interview date","Feedback"],...cands.map(c=>[c.name,c.email,role(c.role).title,role(c.role).dept,c.stage,c.int,c.date,c.fb])];
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(esc).join(",")).join("\n")],{type:"text/csv"}));a.download="sample-candidates.csv";a.click();URL.revokeObjectURL(a.href);toast("Exported "+cands.length+" rows")};
+function render(){drawStats();drawTabs();drawBody();renderBell()}
+renderTheme();render();
+</script>
+</body>
+</html>
